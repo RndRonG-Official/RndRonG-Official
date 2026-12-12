@@ -9,101 +9,80 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050711;
-      --panel: rgba(15, 21, 44, 0.76);
-      --panel-hover: rgba(21, 30, 62, 0.9);
-      --border: rgba(125, 156, 255, 0.22);
-      --text: #f3f6ff;
-      --muted: #98a6cf;
+      --bg: #050712;
+      --panel: rgba(14, 20, 44, 0.72);
+      --panel-hover: rgba(20, 29, 62, 0.88);
+      --border: rgba(125, 165, 255, 0.24);
+      --text: #f4f7ff;
+      --muted: #a6b4dc;
       --cyan: #00f0ff;
       --pink: #ff2a85;
       --purple: #8b5cf6;
       --green: #10b981;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Noto Sans Khmer', sans-serif;
-      background:
-        radial-gradient(circle at 12% 14%, rgba(0, 240, 255, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(255, 42, 133, 0.16), transparent 38%),
-        radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.18), transparent 45%),
-        var(--bg);
+      background: transparent;
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 125px;
+      padding: 20px 16px 56px;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Neon Grid + Scanline Overlay */
-    body::before {
-      content: "";
+    /* Full-Screen 24s Video Background + Fallback Backdrop */
+    .bg-stage {
       position: fixed;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
-      background-size: 38px 38px;
+      width: 100%;
+      height: 100%;
+      z-index: -4;
       pointer-events: none;
-      z-index: -2;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #132257 0%, #070b1d 58%, #040610 100%);
     }
 
-    body::after {
-      content: "";
+    #bgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    #bgCanvas.hidden-for-video {
+      opacity: 0;
+    }
+
+    #bgVideo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 2;
+    }
+
+    #bgVideo.ready {
+      opacity: 1;
+    }
+
+    .bg-scrim {
       position: fixed;
       inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0) 0px,
-        rgba(255, 255, 255, 0) 2px,
-        rgba(0, 0, 0, 0.16) 3px,
-        rgba(0, 0, 0, 0.16) 4px
-      );
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(80px);
-      pointer-events: none;
+      background: radial-gradient(circle at 50% 20%, rgba(7, 11, 29, 0.12), rgba(4, 6, 16, 0.48));
       z-index: -2;
-      animation: floatOrb 9s ease-in-out infinite alternate;
+      pointer-events: none;
     }
 
-    .orb-1 {
-      width: 260px;
-      height: 260px;
-      top: 6%;
-      left: -60px;
-      background: rgba(0, 240, 255, 0.16);
-    }
-
-    .orb-2 {
-      width: 300px;
-      height: 300px;
-      bottom: 14%;
-      right: -80px;
-      background: rgba(255, 42, 133, 0.15);
-      animation-delay: -3s;
-    }
-
-    @keyframes floatOrb {
-      from { transform: translateY(0px) translateX(0px); }
-      to { transform: translateY(-22px) translateX(14px); }
-    }
-
-    .container {
-      max-width: 940px;
-      margin: 0 auto;
-    }
+    .container { max-width: 940px; margin: 0 auto; position: relative; z-index: 1; }
 
     /* Topbar */
     .topbar {
@@ -116,16 +95,12 @@
       border-radius: 20px;
       background: var(--panel);
       border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
-      margin-bottom: 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.42);
+      margin-bottom: 22px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .logo-badge {
       font-family: 'Orbitron', sans-serif;
@@ -138,74 +113,65 @@
       box-shadow: 0 0 24px rgba(0, 240, 255, 0.4);
     }
 
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: 0.2px;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .brand-title { font-weight: 800; font-size: 1.08rem; }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .views-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 13px;
+      gap: 6px;
+      padding: 8px 12px;
       border-radius: 12px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.36);
       color: #6ee7b7;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
     .btn-ghost {
       border: 1px solid rgba(0, 240, 255, 0.4);
-      background: rgba(0, 240, 255, 0.1);
+      background: rgba(0, 240, 255, 0.12);
       color: var(--cyan);
-      padding: 9px 15px;
+      padding: 8px 13px;
       border-radius: 12px;
       font-family: inherit;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: 0.2s ease;
     }
 
     .btn-ghost:hover {
-      background: rgba(0, 240, 255, 0.22);
+      background: rgba(0, 240, 255, 0.24);
       transform: translateY(-1px);
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.25);
+    }
+
+    .btn-ghost.sound-on {
+      border-color: rgba(255, 42, 133, 0.65);
+      background: rgba(255, 42, 133, 0.2);
+      color: #ff9ec7;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.25);
     }
 
     /* Hero */
     .hero {
       position: relative;
-      padding: 36px 26px;
+      padding: 34px 26px;
       border-radius: 26px;
-      background: linear-gradient(145deg, rgba(18, 26, 56, 0.92), rgba(10, 14, 30, 0.88));
+      background: linear-gradient(145deg, rgba(16, 24, 52, 0.78), rgba(9, 13, 28, 0.74));
       border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      margin-bottom: 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      margin-bottom: 22px;
       overflow: hidden;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 88% 15%, rgba(0, 240, 255, 0.15), transparent 42%);
-      pointer-events: none;
     }
 
     .pill {
@@ -216,11 +182,11 @@
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--cyan);
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.34);
       padding: 6px 13px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .dot {
@@ -239,93 +205,103 @@
 
     h1 {
       font-family: 'Orbitron', 'Noto Sans Khmer', sans-serif;
-      font-size: clamp(1.75rem, 4.4vw, 2.75rem);
+      font-size: clamp(1.75rem, 4.4vw, 2.7rem);
       font-weight: 900;
       line-height: 1.22;
       margin-bottom: 12px;
       background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 52%, #ff5da2 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 22px rgba(0, 240, 255, 0.18));
     }
 
     .hero p {
       color: var(--muted);
       max-width: 650px;
       line-height: 1.75;
-      font-size: 0.98rem;
-      margin-bottom: 22px;
+      font-size: 0.96rem;
+      margin-bottom: 18px;
+    }
+
+    .video-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      color: #dbeafe;
+    }
+
+    .video-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      border: 1px solid rgba(0, 240, 255, 0.36);
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 12px 18px;
+      border-radius: 14px;
+      transition: 0.2s ease;
     }
 
     .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 0.92rem;
-      padding: 12px 18px;
-      border-radius: 14px;
       color: #050711;
       background: linear-gradient(90deg, var(--cyan), #7dd3fc);
       box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
-      transition: 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
     }
 
     .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 0.92rem;
-      padding: 12px 18px;
-      border-radius: 14px;
       color: #fff;
-      background: linear-gradient(135deg, rgba(255, 42, 133, 0.28), rgba(139, 92, 246, 0.28));
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.3), rgba(139, 92, 246, 0.3));
       border: 1px solid rgba(255, 42, 133, 0.48);
-      transition: 0.2s ease;
     }
 
-    .btn-secondary:hover {
-      transform: translateY(-2px);
-      border-color: var(--pink);
-    }
+    .btn-primary:hover, .btn-secondary:hover { transform: translateY(-2px); }
 
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .stat {
       font-size: 0.85rem;
       padding: 9px 14px;
       border-radius: 13px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       color: #e2e8ff;
     }
 
-    /* Filter Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-bottom: 18px;
-    }
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
 
     .tab {
       border: 1px solid var(--border);
@@ -337,6 +313,7 @@
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
+      backdrop-filter: blur(12px);
       transition: 0.2s ease;
     }
 
@@ -347,7 +324,7 @@
       box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
     }
 
-    /* Channel Grid */
+    /* Grid & Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
@@ -362,12 +339,11 @@
       background: var(--panel);
       border: 1px solid var(--border);
       backdrop-filter: blur(14px);
-      transition: transform 0.18s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+      transition: transform 0.18s ease, border-color 0.22s ease, background 0.22s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 18px;
-      transform-style: preserve-3d;
     }
 
     .card:hover {
@@ -388,30 +364,15 @@
 
     .handle-chip {
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       padding: 4px 9px;
       border-radius: 999px;
       font-size: 0.76rem;
     }
 
-    .card-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin-top: 12px;
-    }
-
-    .card-desc {
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.65;
-      margin-top: 6px;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .card-title { font-size: 1.2rem; font-weight: 800; margin-top: 12px; }
+    .card-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.65; margin-top: 6px; }
+    .card-actions { display: flex; gap: 8px; align-items: center; }
 
     .btn-go {
       flex: 1;
@@ -426,16 +387,11 @@
       border-radius: 13px;
       color: #050711;
       background: linear-gradient(90deg, var(--cyan), #60a5fa);
-      transition: 0.2s ease;
-    }
-
-    .btn-go:hover {
-      filter: brightness(1.08);
     }
 
     .btn-copy {
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       padding: 11px 12px;
       border-radius: 13px;
@@ -443,126 +399,32 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s ease;
     }
 
-    .btn-copy:hover {
-      border-color: var(--pink);
-      color: #ff8ec2;
-    }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; padding-top: 8px; }
 
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.86rem;
-      padding-top: 8px;
-    }
-
-    /* Floating Music Dock */
-    .music-bar {
+    /* Click Shockwave */
+    .click-ring {
       position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 16px;
-      max-width: 940px;
-      margin: 0 auto;
-      padding: 13px 18px;
-      border-radius: 20px;
-      background: rgba(11, 15, 33, 0.92);
-      border: 1px solid rgba(255, 42, 133, 0.42);
-      backdrop-filter: blur(18px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(255, 42, 133, 0.14);
-      z-index: 30;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: ringBurst 0.65s ease-out forwards;
+      z-index: 99;
     }
 
-    .music-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1;
+    @keyframes ringBurst {
+      to {
+        transform: translate(-50%, -50%) scale(4.2);
+        opacity: 0;
+      }
     }
 
-    .eq {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 22px;
-      padding: 0 4px;
-    }
-
-    .eq span {
-      width: 4px;
-      height: 6px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, var(--cyan), var(--pink));
-      transition: height 0.2s ease;
-    }
-
-    .eq.playing span:nth-child(1) { animation: eqAnim 0.7s infinite ease-in-out; }
-    .eq.playing span:nth-child(2) { animation: eqAnim 0.5s infinite ease-in-out 0.15s; }
-    .eq.playing span:nth-child(3) { animation: eqAnim 0.8s infinite ease-in-out 0.3s; }
-    .eq.playing span:nth-child(4) { animation: eqAnim 0.6s infinite ease-in-out 0.1s; }
-
-    @keyframes eqAnim {
-      0%, 100% { height: 5px; }
-      50% { height: 21px; }
-    }
-
-    .track-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .track-name {
-      font-weight: 800;
-      font-size: 0.92rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-sub {
-      color: var(--muted);
-      font-size: 0.78rem;
-      margin-bottom: 6px;
-    }
-
-    .progress-wrap {
-      width: 100%;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 24%;
-      background: linear-gradient(90deg, var(--cyan), var(--pink));
-      transition: width 0.25s linear;
-    }
-
-    .btn-play {
-      border: none;
-      background: linear-gradient(135deg, var(--pink), var(--purple));
-      color: #fff;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.88rem;
-      padding: 10px 17px;
-      border-radius: 13px;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(255, 42, 133, 0.35);
-      white-space: nowrap;
-    }
-
-    /* Share Modal */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -575,9 +437,7 @@
       z-index: 60;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       width: 100%;
@@ -587,50 +447,31 @@
       border-radius: 22px;
       padding: 24px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
 
-    .modal h3 {
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
-
-    .modal p {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 16px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-top: 16px;
-    }
-
+    .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
     .btn-close {
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text);
-      font-family: inherit;
-      font-weight: 700;
       padding: 9px 15px;
       border-radius: 11px;
       cursor: pointer;
     }
-
-    .toast {
-      margin-top: 10px;
-      color: #6ee7b7;
-      font-size: 0.85rem;
-      min-height: 20px;
-      font-weight: 700;
-    }
+    .toast { margin-top: 10px; color: #6ee7b7; font-size: 0.85rem; min-height: 20px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
+  <!-- ដាក់ File Video 24s ឈ្មោះ For Tiktok Background_5.mp4 ឬ bg-video.mp4 ក្នុង Folder ជាមួយ index.html -->
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="bgCanvas"></canvas>
+    <video id="bgVideo" autoplay loop playsinline muted preload="auto">
+      <source src="For Tiktok Background_5.mp4" type="video/mp4" />
+      <source src="bg-video.mp4" type="video/mp4" />
+      <source src="video_1.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="bg-scrim" aria-hidden="true"></div>
 
   <div class="container">
     <header class="topbar">
@@ -643,7 +484,9 @@
       </div>
 
       <div class="topbar-right">
-        <div class="views-pill" id="topbarViews">👀 អ្នកចូលមើល: <strong id="viewCountTop">0</strong></div>
+        <div class="views-pill">👀 អ្នកចូលមើល: <strong id="viewCountTop">0</strong></div>
+        <button class="btn-ghost" id="soundToggleBtn">🔇 Sound: OFF</button>
+        <button class="btn-ghost" id="fxToggleBtn">✨ FX: ON</button>
         <button class="btn-ghost" id="openShareBtn">QR / Share</button>
       </div>
     </header>
@@ -654,6 +497,14 @@
       <p>
         មជ្ឈមណ្ឌលផ្លូវការសម្រាប់ភ្ជាប់ទំនាក់ទំនង តាមដានព័ត៌មានថ្មីៗ File Update Showcase និងសហគមន៍របស់យើងនៅលើ Telegram, Discord និង TikTok។
       </p>
+
+      <div class="video-strip">
+        <span id="videoStatusText">🎬 24s Video Background • ចុចលើទំព័រ ឬប៊ូតុង Sound ដើម្បីបើកសំឡេង</span>
+        <div class="video-controls">
+          <button class="btn-mini" id="pickVideoBtn">📁 Load MP4</button>
+          <input type="file" id="videoFileInput" accept="video/mp4,video/*" hidden />
+        </div>
+      </div>
 
       <div class="hero-actions">
         <a class="btn-primary" href="https://t.me/amethystlauncherios" target="_blank" rel="noopener">✈️ ចូល Telegram Channel</a>
@@ -727,28 +578,11 @@
     </footer>
   </div>
 
-  <!-- Floating Music Dock -->
-  <div class="music-bar">
-    <div class="music-left">
-      <div class="eq" id="eqBars">
-        <span></span><span></span><span></span><span></span>
-      </div>
-      <div class="track-info">
-        <div class="track-name">4T5 - DOCH JING - @McSeyCG</div>
-        <div class="track-sub" id="musicStatus">ចុច Play ដើម្បីចាក់បទចម្រៀង</div>
-        <div class="progress-wrap" id="progressWrap" title="ចុចដើម្បីរំកិល">
-          <div class="progress-bar" id="progressBar"></div>
-        </div>
-      </div>
-    </div>
-    <button class="btn-play" id="toggleMusicBtn">▶ Play</button>
-  </div>
-
   <!-- QR / Share Modal -->
   <div class="modal-backdrop" id="shareModal">
     <div class="modal">
       <h3>ចែករំលែក RndRonG Official 2027</h3>
-      <p>ស្កេន QR Code ឬចម្លង Link ដើម្បីចែករំលែកបន្ត</p>
+      <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 16px;">ស្កេន QR Code ឬចម្លង Link ដើម្បីចែករំលែកបន្ត</p>
       <img id="qrImg" alt="QR Code" width="180" height="180" style="border-radius:14px;background:#fff;padding:8px;" />
       <div class="modal-actions">
         <button class="btn-close" id="closeShareBtn">បិទ</button>
@@ -759,30 +593,21 @@
   </div>
 
   <script>
-    // ១. កំណត់ Telegram Bot (ប្តូរ BOT_TOKEN និង CHAT_ID ពិតរបស់អ្នកមុនដាក់ប្រើ)
+    // ១. Telegram Bot Alert Config
     const BOT_TOKEN = "YOUR_BOT_TOKEN";
     const CHAT_ID = "YOUR_CHAT_ID";
 
-    // ២. រាប់ចំនួនអ្នកចូលមើល 👀 (រក្សាទុកក្នុង localStorage)
+    // ២. 👀 Visitor Counter
     const STORAGE_KEY = "rndrong_2027_views";
     let totalViews = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
     if (Number.isNaN(totalViews)) totalViews = 0;
     totalViews += 1;
     localStorage.setItem(STORAGE_KEY, String(totalViews));
-
-    const viewCountTop = document.getElementById("viewCountTop");
-    const viewCountHero = document.getElementById("viewCountHero");
-
-    function renderViews() {
-      viewCountTop.textContent = totalViews.toLocaleString();
-      viewCountHero.textContent = totalViews.toLocaleString();
-    }
-    renderViews();
+    document.getElementById("viewCountTop").textContent = totalViews.toLocaleString();
+    document.getElementById("viewCountHero").textContent = totalViews.toLocaleString();
 
     async function sendTelegramAlert(text) {
-      if (!BOT_TOKEN || BOT_TOKEN === "YOUR_BOT_TOKEN" || !CHAT_ID || CHAT_ID === "YOUR_CHAT_ID") {
-        return;
-      }
+      if (!BOT_TOKEN || BOT_TOKEN === "YOUR_BOT_TOKEN" || !CHAT_ID || CHAT_ID === "YOUR_CHAT_ID") return;
       try {
         await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: "POST",
@@ -790,20 +615,212 @@
           body: JSON.stringify({ chat_id: CHAT_ID, text })
         });
       } catch (err) {
-        console.error("Telegram alert error:", err);
+        console.error(err);
       }
     }
 
-    // ផ្ញើ Alert ពេលមានគេចូលមើលទំព័រ (រួមទាំងចំនួន 👀)
     sendTelegramAlert(
       `👀 មានគេចូលមើល RndRonG Official 2027!\n` +
-      `• 👀 អ្នកចូលមើលសរុប (ឧបករណ៍នេះ): ${totalViews}\n` +
+      `• 👀 អ្នកចូលមើល: ${totalViews}\n` +
       `• ទំព័រ: ${window.location.href}\n` +
-      `• មកពី: ${document.referrer || "ចូលផ្ទាល់ (Direct)"}\n` +
       `• ពេលវេលា: ${new Date().toLocaleString()}`
     );
 
-    // ៣. Filter Tabs
+    // ៣. 24s Video Background + Sound + Canvas Fallback
+    const bgVideo = document.getElementById("bgVideo");
+    const bgCanvas = document.getElementById("bgCanvas");
+    const videoStatusText = document.getElementById("videoStatusText");
+    const pickVideoBtn = document.getElementById("pickVideoBtn");
+    const videoFileInput = document.getElementById("videoFileInput");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+    let hasVideoLoaded = false;
+    let userWantsSound = false;
+    let soundUnlocked = false;
+
+    function updateSoundAndStatus() {
+      const soundIsOn = hasVideoLoaded && !bgVideo.muted && soundUnlocked;
+      if (soundIsOn) {
+        soundToggleBtn.textContent = "🔊 Sound: ON";
+        soundToggleBtn.classList.add("sound-on");
+        videoStatusText.textContent = "🔊 24s Video កំពុងលេងពេញផ្ទៃខាងក្រោយ + សំឡេងបើក";
+      } else if (userWantsSound && hasVideoLoaded && !soundUnlocked) {
+        soundToggleBtn.textContent = "🔈 Tap Sound";
+        soundToggleBtn.classList.remove("sound-on");
+        videoStatusText.textContent = "🔈 ចុចលើទំព័រ ឬប៊ូតុង Sound ដើម្បីបើកសំឡេង Video";
+      } else {
+        soundToggleBtn.textContent = "🔇 Sound: OFF";
+        soundToggleBtn.classList.remove("sound-on");
+        videoStatusText.textContent = hasVideoLoaded
+          ? "🎬 24s Video កំពុងលេងពេញផ្ទៃខាងក្រោយ • ចុច Sound ដើម្បីបើកសំឡេង"
+          : "🎬 ដាក់ For Tiktok Background_5.mp4 ក្នុង Folder ឬចុច Load MP4";
+      }
+    }
+
+    function applyVideoVisualMode(active) {
+      hasVideoLoaded = active;
+      if (active) {
+        bgVideo.classList.add("ready");
+        bgCanvas.classList.add("hidden-for-video");
+      } else {
+        bgVideo.classList.remove("ready");
+        bgCanvas.classList.remove("hidden-for-video");
+      }
+      updateSoundAndStatus();
+    }
+
+    async function playVideoSafe(unmute = false) {
+      if (!hasVideoLoaded && !bgVideo.currentSrc && !bgVideo.querySelector("source")) return false;
+      try {
+        if (unmute) {
+          bgVideo.muted = false;
+          bgVideo.volume = 0.85;
+        }
+        await bgVideo.play();
+        if (unmute && !bgVideo.muted) {
+          soundUnlocked = true;
+        }
+        updateSoundAndStatus();
+        return true;
+      } catch {
+        if (unmute) {
+          bgVideo.muted = true;
+          await bgVideo.play().catch(() => {});
+        }
+        updateSoundAndStatus();
+        return false;
+      }
+    }
+
+    ["loadeddata", "canplay"].forEach((ev) => {
+      bgVideo.addEventListener(ev, () => {
+        applyVideoVisualMode(true);
+        playVideoSafe(userWantsSound && !soundUnlocked);
+      });
+    });
+
+    bgVideo.addEventListener("error", () => {
+      applyVideoVisualMode(false);
+    });
+
+    playVideoSafe(false);
+
+    document.addEventListener("pointerdown", () => {
+      if (!hasVideoLoaded) return;
+      if (bgVideo.paused) {
+        bgVideo.play().catch(() => {});
+      }
+      if (userWantsSound && !soundUnlocked && bgVideo.muted) {
+        playVideoSafe(true);
+      }
+    }, { passive: true });
+
+    soundToggleBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!hasVideoLoaded) {
+        videoFileInput.click();
+        return;
+      }
+      if (bgVideo.muted || !soundUnlocked) {
+        userWantsSound = true;
+        bgVideo.muted = false;
+        bgVideo.volume = 0.85;
+        await playVideoSafe(true);
+      } else {
+        userWantsSound = false;
+        soundUnlocked = false;
+        bgVideo.muted = true;
+      }
+      updateSoundAndStatus();
+    });
+
+    pickVideoBtn.addEventListener("click", () => videoFileInput.click());
+    videoFileInput.addEventListener("change", () => {
+      const file = videoFileInput.files && videoFileInput.files[0];
+      if (!file) return;
+      bgVideo.src = URL.createObjectURL(file);
+      bgVideo.load();
+      userWantsSound = true;
+      soundUnlocked = false;
+      applyVideoVisualMode(true);
+      playVideoSafe(true);
+    });
+
+    const ctx = bgCanvas.getContext("2d");
+
+    function resizeCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const orbs = Array.from({ length: 14 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 145 + 70,
+      vx: (Math.random() - 0.5) * 0.0005,
+      vy: (Math.random() - 0.5) * 0.0005,
+      color: i % 3 === 0
+        ? "rgba(0, 240, 255, 0.16)"
+        : i % 3 === 1
+          ? "rgba(139, 92, 246, 0.18)"
+          : "rgba(255, 42, 133, 0.14)"
+    }));
+
+    const sparks = Array.from({ length: 75 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 2.1 + 0.6,
+      s: Math.random() * 0.0008 + 0.00025
+    }));
+
+    function drawBg() {
+      if (!hasVideoLoaded) {
+        const w = bgCanvas.width;
+        const h = bgCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const baseGrad = ctx.createRadialGradient(w * 0.5, h * 0.24, 30, w * 0.5, h * 0.55, Math.max(w, h) * 0.85);
+        baseGrad.addColorStop(0, "#15265c");
+        baseGrad.addColorStop(0.55, "#080d24");
+        baseGrad.addColorStop(1, "#040610");
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        orbs.forEach((o) => {
+          o.x += o.vx;
+          o.y += o.vy;
+          if (o.x < -0.1) o.x = 1.1;
+          if (o.x > 1.1) o.x = -0.1;
+          if (o.y < -0.1) o.y = 1.1;
+          if (o.y > 1.1) o.y = -0.1;
+
+          const cx = o.x * w;
+          const cy = o.y * h;
+          const og = ctx.createRadialGradient(cx, cy, 4, cx, cy, o.r);
+          og.addColorStop(0, o.color);
+          og.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = og;
+          ctx.beginPath();
+          ctx.arc(cx, cy, o.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        sparks.forEach((sp) => {
+          sp.y -= sp.s;
+          if (sp.y < 0) sp.y = 1;
+          ctx.fillStyle = "rgba(224, 242, 254, 0.72)";
+          ctx.beginPath();
+          ctx.arc(sp.x * w, sp.y * h, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+
+    // ៤. Filter Tabs
     const tabs = document.querySelectorAll(".tab");
     const cards = document.querySelectorAll(".card");
     tabs.forEach((tab) => {
@@ -817,31 +834,29 @@
       });
     });
 
-    // ៤. 3D Hover Tilt លើ Card
+    // ៥. 3D Card Tilt & Copy Buttons
     cards.forEach((card) => {
       card.addEventListener("mousemove", (e) => {
         const rect = card.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width - 0.5;
         const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(700px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+        card.style.transform = `perspective(700px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-4px)`;
       });
       card.addEventListener("mouseleave", () => {
         card.style.transform = "";
       });
     });
 
-    // ៥. Copy Link លើ Card នីមួយៗ
     document.querySelectorAll(".btn-copy").forEach((btn) => {
-      btn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        const urlToCopy = btn.dataset.copy;
+      btn.addEventListener("click", async () => {
+        const url = btn.dataset.copy;
         try {
-          await navigator.clipboard.writeText(urlToCopy);
-          const oldText = btn.textContent;
+          await navigator.clipboard.writeText(url);
+          const old = btn.textContent;
           btn.textContent = "✓ Copied";
-          setTimeout(() => { btn.textContent = oldText; }, 1400);
+          setTimeout(() => { btn.textContent = old; }, 1300);
         } catch {
-          prompt("ចម្លង Link នេះ:", urlToCopy);
+          prompt("ចម្លង Link នេះ:", url);
         }
       });
     });
@@ -858,14 +873,7 @@
       shareModal.classList.add("open");
     });
 
-    document.getElementById("closeShareBtn").addEventListener("click", () => {
-      shareModal.classList.remove("open");
-    });
-
-    shareModal.addEventListener("click", (e) => {
-      if (e.target === shareModal) shareModal.classList.remove("open");
-    });
-
+    document.getElementById("closeShareBtn").addEventListener("click", () => shareModal.classList.remove("open"));
     document.getElementById("copyLinkBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pageUrl);
@@ -875,36 +883,25 @@
       }
     });
 
-    // ៧. Music Bar + Progress Simulation (អាចភ្ជាប់ new Audio("your-song.mp3") បន្ថែមបាន)
-    let isPlaying = false;
-    let progress = 24;
-    const toggleMusicBtn = document.getElementById("toggleMusicBtn");
-    const musicStatus = document.getElementById("musicStatus");
-    const progressBar = document.getElementById("progressBar");
-    const progressWrap = document.getElementById("progressWrap");
-    const eqBars = document.getElementById("eqBars");
-
-    setInterval(() => {
-      if (!isPlaying) return;
-      progress = progress >= 100 ? 0 : progress + 1;
-      progressBar.style.width = `${progress}%`;
-    }, 600);
-
-    progressWrap.addEventListener("click", (e) => {
-      const rect = progressWrap.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      progress = Math.round(ratio * 100);
-      progressBar.style.width = `${progress}%`;
+    // ៧. Click Animation Toggle
+    let fxEnabled = true;
+    const fxToggleBtn = document.getElementById("fxToggleBtn");
+    fxToggleBtn.addEventListener("click", () => {
+      fxEnabled = !fxEnabled;
+      fxToggleBtn.textContent = fxEnabled ? "✨ FX: ON" : "✨ FX: OFF";
     });
 
-    toggleMusicBtn.addEventListener("click", () => {
-      isPlaying = !isPlaying;
-      toggleMusicBtn.textContent = isPlaying ? "❚❚ Pause" : "▶ Play";
-      musicStatus.textContent = isPlaying ? "កំពុងចាក់: 4T5 - DOCH JING" : "បានផ្អាកបទចម្រៀង";
-      eqBars.classList.toggle("playing", isPlaying);
+    document.addEventListener("pointerdown", (e) => {
+      if (!fxEnabled) return;
+      const ring = document.createElement("div");
+      ring.className = "click-ring";
+      ring.style.left = `${e.clientX}px`;
+      ring.style.top = `${e.clientY}px`;
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 660);
     });
 
-    // ៨. ផ្ញើ Alert ទៅ Telegram ពេលគេចុច Link ក្រៅ (External Link)
+    // ៨. External Link Click Alert
     document.addEventListener("click", async (e) => {
       const link = e.target.closest("a[href]");
       if (!link) return;
@@ -912,16 +909,12 @@
       if (!href || href.startsWith("#") || href.startsWith("javascript:")) return;
 
       e.preventDefault();
-      const label = link.textContent.trim() || "Link";
-
       await sendTelegramAlert(
         `🖱️ មានគេចុច Link លើ RndRonG Official 2027!\n` +
-        `• ប៊ូតុង/Link: ${label}\n` +
+        `• ប៊ូតុង/Link: ${link.textContent.trim()}\n` +
         `• គោលដៅ: ${href}\n` +
-        `• 👀 ចំនួនអ្នកចូលមើល: ${totalViews}\n` +
-        `• ពេលវេលា: ${new Date().toLocaleString()}`
+        `• 👀 អ្នកចូលមើល: ${totalViews}`
       );
-
       window.open(href, "_blank", "noopener");
     });
   </script>
